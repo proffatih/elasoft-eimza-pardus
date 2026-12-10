@@ -1,0 +1,6 @@
+elasoft-eimza (1.0.0) unstable; urgency=medium
+
+  * Ilk surum: resmi Linux paketini indirip dogrulayan baslatici,
+    otomatik guncelleme denetimi, Kamu SM kok sertifikasi Surum 7.
+
+ -- Fatih Gul <proffatih@users.noreply.github.com>  Thu, 10 Dec 2026 10:30:00 +0300

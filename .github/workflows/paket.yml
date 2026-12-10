@@ -1,0 +1,16 @@
+# v* etiketi gonderilince .deb paketini derleyip GitHub Releases'e ekler.
+name: paket
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./derle.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: elasoft-eimza_*_all.deb

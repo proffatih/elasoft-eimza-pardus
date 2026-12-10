@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Elasoft E-İmza
+Comment=EBYS elektronik imza aracı (AKİS kart)
+Exec=elasoft-eimza
+Icon=application-certificate
+Terminal=false
+Categories=Office;Security;
+Keywords=eimza;e-imza;imza;ebys;akis;elasoft;
+StartupNotify=true

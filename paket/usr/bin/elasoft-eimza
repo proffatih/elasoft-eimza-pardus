@@ -1,0 +1,121 @@
+#!/bin/bash
+# elasoft-eimza - Elasoft EBYS e-imza baslaticisi (Pardus / Debian)
+#
+# Resmi degildir. Elasoft, Kamu SM, TUBITAK, herhangi bir universite veya
+# Pardus ile baglantisi yoktur. Elasoft yazilimini icermez; her kullanicinin
+# kendi kurumunun EBYS sunucusundan resmi Linux surumunu indirir ve sha256 ile
+# dogrular. Kullanim sorumlulugu kullaniciya aittir.
+#
+# Kullanim:
+#   elasoft-eimza              Gerekirse kur/guncelle, sonra baslat
+#   elasoft-eimza --guncelle   Yalniz kur/guncelle, baslatma
+#   elasoft-eimza --surum      Kurulu surumu goster
+#
+# Ayar: /etc/elasoft-eimza.conf veya ~/.config/elasoft-eimza.conf
+#   EBYS_HOST=ebys.kurumunuz.edu.tr
+
+set -u
+
+AD="Elasoft E-İmza"
+PAYLASIM=/usr/share/elasoft-eimza
+EBYS_HOST=ebys.erdogan.edu.tr
+[ -r /etc/elasoft-eimza.conf ] && . /etc/elasoft-eimza.conf
+KULLANICI_AYAR="${XDG_CONFIG_HOME:-$HOME/.config}/elasoft-eimza.conf"
+[ -r "$KULLANICI_AYAR" ] && . "$KULLANICI_AYAR"
+
+D="${XDG_DATA_HOME:-$HOME/.local/share}/elasoft-eimza"
+U="https://${EBYS_HOST}/eimza"
+
+grafik() { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+
+mesaj() {  # $1: info|error  $2: metin
+    echo "$2" >&2
+    grafik && zenity --"$1" --title="$AD" --width=420 --text="$2" 2>/dev/null
+    return 0
+}
+
+son_jar() {  # en yuksek surumlu Elasoft jar dosyasi
+    local j v
+    for j in "$D"/Elasoft-Eimza-*.jar; do
+        [ -f "$j" ] || continue
+        v=$(basename "$j" .jar); v=${v##*-}
+        printf '%s\t%s\n' "$v" "$j"
+    done | sort -V | tail -1 | cut -f2-
+}
+
+# Donus: 0 guncel/kuruldu, 1 sunucuya ulasilamadi, 2 dogrulama/kurulum hatasi
+guncelle() {
+    local json dosya ozet gecici
+    json=$(curl -fsSL --max-time 15 "$U/check.json") || return 1
+    read -r dosya ozet < <(printf '%s' "$json" | python3 -I -c '
+import sys, json
+l = json.load(sys.stdin)["linux"]
+print(l["file"], l.get("sha256", {}).get(l["file"], ""))') || return 1
+    [ -n "${dosya:-}" ] && [ -n "${ozet:-}" ] || return 2
+    case "$dosya" in /*|*..*|*[!A-Za-z0-9._/-]*) return 2 ;; esac
+
+    if [ -f "$D/.kurulu_paket" ] && [ "$(cat "$D/.kurulu_paket")" = "$dosya" ] && [ -n "$(son_jar)" ]; then
+        return 0
+    fi
+
+    echo "İndiriliyor: $U/$dosya" >&2
+    gecici=$(mktemp -d) || return 2
+    if ! curl -fSL --max-time 600 "$U/$dosya" -o "$gecici/paket.zip"; then
+        rm -rf "$gecici"; return 1
+    fi
+    if ! echo "$ozet  $gecici/paket.zip" | sha256sum -c --status -; then
+        rm -rf "$gecici"
+        mesaj error "İndirilen paketin sha256 özeti eşleşmedi. Kurulum yapılmadı."
+        return 2
+    fi
+    mkdir -p "$D" && unzip -oq "$gecici/paket.zip" -d "$D" || { rm -rf "$gecici"; return 2; }
+    rm -rf "$gecici"
+    printf '%s\n' "$dosya" > "$D/.kurulu_paket"
+    echo "Kuruldu: $dosya" >&2
+    return 0
+}
+
+sertifikalari_ekle() {  # Kamu SM kok sertifikalari (Surum 7 vb.) Elasoft'un guvenilir klasorune
+    local k
+    for k in "$D/sertifika deposu/test kok sertifika" "$D/config/sertifika deposu/test kok sertifika"; do
+        mkdir -p "$k" 2>/dev/null || continue
+        cp -u "$PAYLASIM"/certs/*.crt "$k/" 2>/dev/null
+    done
+}
+
+kur_veya_guncelle() {
+    local ilk=0 rc
+    [ -n "$(son_jar)" ] || ilk=1
+    if [ $ilk = 1 ] && grafik; then
+        guncelle > >(zenity --progress --pulsate --auto-close --no-cancel --title="$AD" \
+            --text="Elasoft resmi sunucudan indiriliyor ve doğrulanıyor…" 2>/dev/null) 2>&1
+        rc=$?
+    else
+        guncelle; rc=$?
+    fi
+    if [ $ilk = 1 ] && [ $rc != 0 ]; then
+        mesaj error "Elasoft kurulamadı.\n\nSunucu: $U\n\nİnternet bağlantınızı ve EBYS adresini (/etc/elasoft-eimza.conf) kontrol edin."
+        exit 1
+    fi
+    [ $rc = 1 ] && echo "Güncelleme denetlenemedi (çevrimdışı?); kurulu sürümle devam ediliyor." >&2
+    sertifikalari_ekle
+}
+
+case "${1:-}" in
+    --surum)
+        j=$(son_jar); echo "${j:-kurulu değil}"; exit 0 ;;
+    --guncelle)
+        kur_veya_guncelle; echo "Hazır: $(son_jar)"; exit 0 ;;
+esac
+
+# Zaten calisiyorsa ikinci kopyayi acma (Elasoft 127.0.0.1:4810'u dinler)
+if (exec 3<>/dev/tcp/127.0.0.1/4810) 2>/dev/null; then
+    mesaj info "$AD zaten çalışıyor."
+    exit 0
+fi
+
+kur_veya_guncelle
+JAR=$(son_jar)
+cd "$D" || exit 1
+exec java --add-exports "jdk.crypto.cryptoki/sun.security.pkcs11.wrapper=ALL-UNNAMED" \
+    -cp "$JAR:lib/*" com.elasoft.esignature.Main "$@"

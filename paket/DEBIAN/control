@@ -1,0 +1,18 @@
+Package: elasoft-eimza
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: Fatih Gul <proffatih@users.noreply.github.com>
+Homepage: https://github.com/proffatih/elasoft-eimza-pardus
+Depends: default-jre | java11-runtime, pcscd, libccid, curl, unzip, python3, ca-certificates
+Recommends: libacsccid1, pcsc-tools, akia, zenity
+Description: Elasoft EBYS e-imza baslaticisi (resmi degildir)
+ Pardus ve Debian tabanli sistemlerde Elasoft EBYS e-imza aracini calistirir.
+ Elasoft yazilimini icermez: ilk acilista kurumunuzun EBYS sunucusundan resmi
+ Linux surumunu indirir, sha256 ile dogrular ve her acilista guncellemeleri
+ denetler. Kamu SM kok sertifikasi Surum 7'yi ekleyerek "imza zaman damgasi
+ gecersiz" hatasini giderir.
+ .
+ Elasoft, Kamu SM, TUBITAK veya Pardus ile baglantisi yoktur. Garanti
+ verilmez; kullanim sorumlulugu kullaniciya aittir.
