@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 S=$(awk '/^Version:/{print $2}' paket/DEBIAN/control)
+mkdir -p paket/usr/share/doc/elasoft-eimza
 gzip -9n -c changelog > paket/usr/share/doc/elasoft-eimza/changelog.gz
 cp LICENSE paket/usr/share/doc/elasoft-eimza/copyright
 chmod 755 paket/usr/bin/elasoft-eimza
