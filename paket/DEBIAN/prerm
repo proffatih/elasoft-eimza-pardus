@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = deconfigure ]; then
+    update-alternatives --remove javaws /usr/share/elasoft-eimza/javaws-eimza || true
+fi
+exit 0

@@ -1,6 +1,6 @@
 # Elasoft E-İmza — Pardus / Debian paketi
 
-Elasoft EBYS e-imza aracını Pardus'ta (ve Debian tabanlı dağıtımlarda) tek paketle kurup çalıştırmak için resmi olmayan bir `.deb` paketi.
+Elasoft EBYS e-imza aracını ve TÜBİTAK e-imza (JNLP) uygulamasını Pardus'ta (ve Debian tabanlı dağıtımlarda) tek paketle kurup çalıştırmak için resmi olmayan bir `.deb` paketi.
 
 > ⚠️ **Sorumluluk beyanı:** Kişisel deneyimle hazırlanmıştır, **resmi değildir**. Elasoft, Kamu SM, TÜBİTAK, herhangi bir üniversite veya Pardus ile bağlantısı yoktur. Olduğu gibi sunulur, garanti verilmez; kullanım sorumluluğu kullanıcıya aittir. Kurmadan önce betiği okuyun. PIN'inizi kimseyle paylaşmayın.
 
@@ -11,6 +11,7 @@ Elasoft EBYS e-imza aracını Pardus'ta (ve Debian tabanlı dağıtımlarda) tek
 - **Güncellemeleri kendisi yapar.** Her açılışta yeni sürüm var mı diye bakar, varsa indirip doğrulayarak kurar. İnternet yoksa kurulu sürümle açılır.
 - **"Alınan imza zaman damgası geçersiz" hatasını giderir.** Kamu SM zaman damgası sunucusu 2026'dan beri yeni **Kök Sertifika Sürüm 7**'ye bağlı. Bu sertifika Elasoft'un Linux paketinde yok, paket onu ekler.
 - Menüye **Elasoft E-İmza** kısayolunu koyar ve aynı anda ikinci kopyanın açılmasını engeller.
+- **TÜBİTAK e-imza'yı da çalıştırır.** `e-imza.tubitak.gov.tr` adresinden inen `.jnlp` dosyası çift tıklayınca açılır. Java Web Start aracı (IcedTea-Web, `icedtea-netx`) kurulu değilse kurulur, kuruluysa olduğu gibi kullanılır. `javaws`, AKİS kartın imza atabilmesi için gereken Java izniyle (`--add-exports …pkcs11.wrapper`) başlatılır. Paket kaldırılınca `javaws` eski hâline döner.
 
 ## Kurulum
 

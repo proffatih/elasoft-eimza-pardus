@@ -1,3 +1,10 @@
+elasoft-eimza (1.1.0) unstable; urgency=medium
+
+  * TUBITAK e-imza (JNLP) destegi: icedtea-netx bagimliligi ve AKIS kart
+    erisimi icin gerekli Java izniyle calisan javaws alternatifi.
+
+ -- Fatih Gul <proffatih@users.noreply.github.com>  Thu, 10 Dec 2026 15:30:00 +0300
+
 elasoft-eimza (1.0.0) unstable; urgency=medium
 
   * Ilk surum: resmi Linux paketini indirip dogrulayan baslatici,

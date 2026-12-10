@@ -1,0 +1,7 @@
+#!/bin/sh
+# javaws sarmalayicisi: IcedTea-Web'i, TUBITAK ESYA imza kutuphanesinin AKIS
+# karta erisebilmesi icin gereken Java izniyle baslatir (TUBITAK e-imza JNLP vb.).
+# elasoft-eimza paketi bunu /usr/bin/javaws alternatifi olarak kaydeder.
+ITW=/usr/share/icedtea-web/bin/javaws.sh
+[ -x "$ITW" ] || { echo "IcedTea-Web (icedtea-netx) kurulu degil." >&2; exit 1; }
+exec "$ITW" -J--add-exports=jdk.crypto.cryptoki/sun.security.pkcs11.wrapper=ALL-UNNAMED "$@"

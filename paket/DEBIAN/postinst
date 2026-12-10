@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+W=/usr/share/elasoft-eimza/javaws-eimza
+ITW=/usr/share/icedtea-web/bin/javaws.sh
+if [ "$1" = configure ]; then
+    update-alternatives --install /usr/bin/javaws javaws "$W" 1200
+    # Alternatif elle sabitlenmis olsa bile, yalniz IcedTea'nin kendisine
+    # sabitlenmisse sarmalayiciya gecir (sarmalayici zaten onu cagirir).
+    cur=$(update-alternatives --query javaws 2>/dev/null | sed -n 's/^Value: //p')
+    if [ -z "$cur" ] || [ "$cur" = "$ITW" ]; then
+        update-alternatives --set javaws "$W" >/dev/null
+    fi
+fi
+exit 0
